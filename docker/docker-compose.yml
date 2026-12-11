@@ -1,0 +1,144 @@
+# Gesamtsystem Confiseur Zuckerer. Start: cp .env.example .env  (JWTSECRET setzen)  dann:  docker compose up --build
+services:
+  ApiGateway:
+    image: nginx:alpine-slim
+    container_name: ZuckererApiGateway
+    restart: always
+    depends_on:
+      - articleservice
+      - authservice
+      - clientservice
+      - orderservice
+    volumes:
+      - ./ApiGateway/html:/usr/share/nginx/html:ro
+      - ./ApiGateway/conf/99-apigateway.conf:/etc/nginx/conf.d/99-apigateway.conf:ro
+    ports:
+      - "8000:80"          # einziger Eingang von aussen
+
+  MessageQueue:
+    image: rabbitmq:3-management-alpine
+    container_name: ZuckererMessageQueue
+    restart: always
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 10s
+      retries: 6
+    ports:
+      - "8001:15672"       # Management-Oberfläche, nur für Entwicklung
+      - "5672:5672"        # nur für Entwicklung
+
+  articleservice:
+    depends_on:
+      MessageQueue:
+        condition: service_healthy     # wartet, bis RabbitMQ wirklich bereit ist
+    restart: always
+    build:
+      context: ../src/Warehouse
+      dockerfile: ./ArticleService/Dockerfile
+    environment:
+      - JwtSettings__Secret=${JWTSECRET}
+      - RabbitMq__Uri=${RABBITMQ_URI}
+      - RabbitMq__ExchangeName=${RABBITMQ_EXCHANGE}
+      - ConnectionStrings__Db=Data Source=/data/Articles.sqlite
+    volumes:
+      - ./ArticleService-data:/data
+    ports:
+      - "8011:8080"        # nur für Entwicklung
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  authservice:
+    depends_on:
+      MessageQueue:
+        condition: service_healthy     # wartet, bis RabbitMQ wirklich bereit ist
+    restart: always
+    build:
+      context: ../src/Warehouse
+      dockerfile: ./AuthService/Dockerfile
+    environment:
+      - JwtSettings__Secret=${JWTSECRET}
+      - RabbitMq__Uri=${RABBITMQ_URI}
+      - RabbitMq__ExchangeName=${RABBITMQ_EXCHANGE}
+      - AppSettings__UsersFile=/data/users.json
+    volumes:
+      - ./AuthService-data:/data:ro        # users.json = externe Benutzerverwaltung
+    ports:
+      - "8012:8080"        # nur für Entwicklung
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  clientservice:
+    depends_on:
+      MessageQueue:
+        condition: service_healthy     # wartet, bis RabbitMQ wirklich bereit ist
+    restart: always
+    build:
+      context: ../src/Warehouse
+      dockerfile: ./ClientService/Dockerfile
+    environment:
+      - JwtSettings__Secret=${JWTSECRET}
+      - RabbitMq__Uri=${RABBITMQ_URI}
+      - RabbitMq__ExchangeName=${RABBITMQ_EXCHANGE}
+      - ConnectionStrings__Db=Data Source=/data/Clients.sqlite
+    volumes:
+      - ./ClientService-data:/data
+    ports:
+      - "8013:8080"        # nur für Entwicklung
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  orderservice:
+    depends_on:
+      MessageQueue:
+        condition: service_healthy     # wartet, bis RabbitMQ wirklich bereit ist
+    restart: always
+    build:
+      context: ../src/Warehouse
+      dockerfile: ./OrderService/Dockerfile
+    environment:
+      - JwtSettings__Secret=${JWTSECRET}
+      - RabbitMq__Uri=${RABBITMQ_URI}
+      - RabbitMq__ExchangeName=${RABBITMQ_EXCHANGE}
+      - ConnectionStrings__Db=Data Source=/data/Orders.sqlite
+    volumes:
+      - ./OrderService-data:/data
+    ports:
+      - "8014:8080"        # nur für Entwicklung
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  eventlogservice:
+    depends_on:
+      MessageQueue:
+        condition: service_healthy     # wartet, bis RabbitMQ wirklich bereit ist
+    restart: always
+    build:
+      context: ../src/Warehouse
+      dockerfile: ./EventLogService/Dockerfile
+    environment:
+      - JwtSettings__Secret=${JWTSECRET}
+      - RabbitMq__Uri=${RABBITMQ_URI}
+      - RabbitMq__ExchangeName=${RABBITMQ_EXCHANGE}
+      - ConnectionStrings__Db=Data Source=/data/EventLog.sqlite
+    volumes:
+      - ./EventLogService-data:/data
+    ports:
+      - "8015:8080"        # nur für Entwicklung - NICHT im Gateway
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3

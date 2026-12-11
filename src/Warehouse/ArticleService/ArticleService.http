@@ -1,0 +1,52 @@
+# Zuerst mit "### Login" ein Token holen und bei @token einfügen (nur den Token-Text, ohne Anführungszeichen).
+@host = http://localhost:8000/api/ArticleService
+@auth = http://localhost:8000/api/AuthService
+@token = HIER-JWT-EINFUEGEN
+
+### Login als Mitarbeiter (Erwartung 200, Antwort enthält "token")
+POST {{auth}}/login
+Content-Type: application/json
+
+{ "username": "mitarbeiter", "password": "CHANGE-ME-1" }
+
+### Ohne Token (Erwartung 401)
+GET {{host}}/articles
+
+### Query: alle Artikel (Erwartung 200)
+GET {{host}}/articles
+Authorization: Bearer {{token}}
+
+### Command: Kategorie anlegen (Erwartung 201)
+POST {{host}}/categories
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{ "name": "Pralinen", "description": "Handgemacht" }
+
+### Command: Artikel anlegen (Erwartung 201)
+POST {{host}}/articles
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{ "name": "Praline Haselnuss", "categoryId": 1, "price": 2.5 }
+
+### Fehlerfall: ohne Namen (Erwartung 400)
+POST {{host}}/articles
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{ "name": "", "categoryId": 1, "price": 2.5 }
+
+### Command: Wareneingang (Erwartung 200, Bestand steigt)
+POST {{host}}/articles/1/goods-receipt
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{ "quantity": 10 }
+
+### Fehlerfall: negative Menge (Erwartung 400)
+POST {{host}}/articles/1/goods-receipt
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{ "quantity": -1 }

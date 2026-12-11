@@ -1,0 +1,11 @@
+bin/
+obj/
+.vs/
+*.user
+docker/.env
+docker/MessageQueue-data/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+docker/ETL-data/export.json
+TestResults/
