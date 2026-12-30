@@ -1,4 +1,4 @@
 [
-  { "username": "mitarbeiter", "password": "CHANGE-ME-1", "groups": ["staff"] },
-  { "username": "kunde",       "password": "CHANGE-ME-2", "groups": ["customer"] }
+  { "username": "mitarbeiter", "password": "wearebananas123", "groups": ["staff"] },
+  { "username": "kunde",       "password": "weareapples123", "groups": ["customer"] }
 ]
