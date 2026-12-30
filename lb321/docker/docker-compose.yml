@@ -1,0 +1,41 @@
+# Phase 2: Gateway und Message Queue fertig. Services in Phase 3 ergaenzen.
+services:
+  ApiGateway:
+    image: nginx:alpine-slim
+    container_name: ZuckererApiGateway
+    restart: always
+    volumes:
+      - ./ApiGateway/html:/usr/share/nginx/html:ro
+      - ./ApiGateway/conf/99-apigateway.conf:/etc/nginx/conf.d/99-apigateway.conf:ro
+    ports:
+      - "8000:80"
+
+  MessageQueue:
+    image: rabbitmq:3-management-alpine
+    container_name: ZuckererMessageQueue
+    restart: always
+    ports:
+      - "8001:15672"
+      - "5672:5672"
+
+  # TODO Phase 3: Muster fuer jeden Service (Namen klein schreiben, wie in nginx):
+  # articleservice:
+  #   depends_on:
+  #     - MessageQueue
+  #   build:
+  #     context: ../src/ZuckererWarehouse
+  #     dockerfile: ./ArticleService/Dockerfile
+  #   environment:
+  #     - JwtSettings__Secret=${JWTSECRET}
+  #     - RabbitMq__Uri=${RABBITMQ_URI}
+  #     - RabbitMq__ExchangeName=${RABBITMQ_EXCHANGE}
+  #   volumes:
+  #     - ./ArticleService-data/Articles.sqlite:/app/Articles.sqlite
+  #   ports:
+  #     - "8011:8080"      # nur fuer Entwicklung
+  #   # TODO Phase 5:
+  #   # healthcheck:
+  #   #   test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+  #   #   interval: 15s
+  #   #   timeout: 5s
+  #   #   retries: 3

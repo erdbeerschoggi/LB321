@@ -1,0 +1,8 @@
+bin/
+obj/
+.vs/
+*.user
+docker/.env
+docker/MessageQueue-data/
+*.sqlite-shm
+*.sqlite-wal
