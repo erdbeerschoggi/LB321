@@ -1,0 +1,4 @@
+[
+  { "username": "mitarbeiter", "password": "CHANGE-ME-1", "groups": ["staff"] },
+  { "username": "kunde",       "password": "CHANGE-ME-2", "groups": ["customer"] }
+]
