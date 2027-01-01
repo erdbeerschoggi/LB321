@@ -1,11 +1,14 @@
 # 01 Analyse
 
 ## 1. Antworten zur alten App (LA 4204)
-- Datenobjekte: TODO
-- Kategorien: TODO
-- Was passiert mit dem Lagerbestand bei Open -> Processed? TODO (mit Codestelle)
-- Warenhaeuser: TODO
-- Zuordnung Artikel zu Bestellung in der DB: TODO
+Datenbasis: Nachbau des Altsystems mit erfundenen Testdaten, nicht das Originalsystem.
+
+- **Datenobjekte:** Artikel, Artikelkategorien, Kunden, Bestellungen mit Bestellpositionen, Lagerbestand und Warenhäuser.
+- **Kategorien:** Clothing, Chocolates, Cookies, Pastries.
+- **Was passiert mit dem Lagerbestand bei Open → Processed?** Nichts. Beim Statuswechsel wird nur der Status der Bestellung gespeichert, der Lagerbestand wird nicht abgebucht. Codestelle im Nachbau: `orders_master_detail.php`, Zeilen 7–17 (`UPDATE Orders` ohne Änderung an der Tabelle `Stock`). Das Formular, das den Wechsel auslöst, steht etwa in den Zeilen 30–35. Das neue System muss diesen Mangel beheben (siehe 02_Migration.md, Abschnitt 3).
+- **Warenhäuser:** Zurich1, Zurich2, Hauptlager (Baden), Zentrallager Asien, Zentrallager Nordamerika.
+- **Zuordnung Artikel zu Bestellung in der DB:** Über die Zwischentabelle `OrderDetails` (n:m-Beziehung zwischen Orders und Articles, inklusive Menge).
+- **DB-Benutzer im PHP-Code:** `pw_checker` (nur Login) und `warehouse_admin` (alles andere). Die Zugangsdaten stehen im Klartext im Quellcode. Das ist ein Sicherheitsproblem, das wir im neuen System mit Umgebungsvariablen und JWT vermeiden.
 
 ## 2. Architekturen im Vergleich (LZ 1.1, 1.3, 1.8)
 | Architektur | Aufbau | Passt zu Zuckerer, weil / weil nicht |
